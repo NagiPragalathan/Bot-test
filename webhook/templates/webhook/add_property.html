@@ -1,0 +1,143 @@
+{% extends 'webhook/base.html' %}
+
+{% block title %}Add Property - Truliv Bot Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-plus-circle me-2"></i>Add New Property</h1>
+    <p>Manually add a property to the database</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-building me-2"></i>Property Information
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="property_name" class="form-label">Property Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="property_name" name="property_name" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="cluster" class="form-label">Cluster <span class="text-danger">*</span></label>
+                    <select class="form-select" id="cluster" name="cluster" required>
+                        <option value="">Select a cluster...</option>
+                        {% for cluster in clusters %}
+                            <option value="{{ cluster.id }}">{{ cluster.name }}{% if cluster.city %} ({{ cluster.city }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">
+                        <a href="{% url 'add_cluster' %}" target="_blank">Create new cluster</a>
+                    </small>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="location" name="location" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="address" name="address" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="latitude" class="form-label">Latitude <span class="text-danger">*</span></label>
+                    <input type="number" step="any" class="form-control" id="latitude" name="latitude" required>
+                    <small class="text-muted">e.g., 12.9698</small>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="longitude" class="form-label">Longitude <span class="text-danger">*</span></label>
+                    <input type="number" step="any" class="form-control" id="longitude" name="longitude" required>
+                    <small class="text-muted">e.g., 77.7499</small>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="config" class="form-label">Room Config <span class="text-danger">*</span></label>
+                    <select class="form-select" id="config" name="config" required>
+                        <option value="single">Single</option>
+                        <option value="double" selected>Double Sharing</option>
+                        <option value="triple">Triple Sharing</option>
+                        <option value="four">Four Sharing</option>
+                        <option value="five">Five Sharing</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="price" class="form-label">Price (₹/month) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" class="form-control" id="price" name="price" required>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select class="form-select" id="gender" name="gender">
+                        <option value="mixed" selected>Mixed</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="available_beds" class="form-label">Available Beds</label>
+                    <input type="number" class="form-control" id="available_beds" name="available_beds" value="0" min="0">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="gmap_link" class="form-label">Google Maps Link</label>
+                    <input type="url" class="form-control" id="gmap_link" name="gmap_link" placeholder="https://maps.google.com/...">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="image_link" class="form-label">Image Link</label>
+                    <input type="url" class="form-control" id="image_link" name="image_link" placeholder="https://example.com/image.jpg">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                    <label class="form-check-label" for="is_active">
+                        Active (visible to bot)
+                    </label>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'properties' %}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Property
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="fas fa-info-circle me-2"></i>Quick Tips
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li>Get coordinates from <a href="https://www.google.com/maps" target="_blank">Google Maps</a> - Right-click on location → Click coordinates</li>
+            <li>All fields marked with <span class="text-danger">*</span> are required</li>
+            <li>Properties marked as "Active" will be visible to the bot for recommendations</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+

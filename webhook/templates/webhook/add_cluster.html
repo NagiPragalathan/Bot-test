@@ -1,0 +1,72 @@
+{% extends 'webhook/base.html' %}
+
+{% block title %}Add Cluster - Truliv Bot Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-plus-circle me-2"></i>Add New Cluster</h1>
+    <p>Create a new property cluster/area</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-map-marker-alt me-2"></i>Cluster Information
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="name" class="form-label">Cluster Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name" required placeholder="e.g., Whitefield, ITPL">
+                    <small class="text-muted">Unique name for this cluster/area</small>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="city" class="form-label">City</label>
+                    <input type="text" class="form-control" id="city" name="city" placeholder="e.g., Bangalore">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3" placeholder="Optional description about this cluster..."></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                    <label class="form-check-label" for="is_active">
+                        Active (visible for property assignment)
+                    </label>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'clusters' %}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Cluster
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="fas fa-info-circle me-2"></i>About Clusters
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li>Clusters are used to group properties by area/location</li>
+            <li>Examples: Whitefield, ITPL, Electronic City, Koramangala</li>
+            <li>Properties must be assigned to a cluster</li>
+            <li>Only active clusters can be selected when adding properties</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,100 @@
+{% extends 'webhook/base.html' %}
+
+{% block title %}Dashboard - Truliv Bot Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-line me-2"></i>Dashboard</h1>
+    <p>Overview of your Truliv Bot system</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="stats-card">
+            <i class="fas fa-building fa-2x mb-3"></i>
+            <h3>{{ total_properties }}</h3>
+            <p>Active Properties</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <i class="fas fa-comments fa-2x mb-3"></i>
+            <h3>{{ total_conversations }}</h3>
+            <p>Total Conversations</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+            <i class="fas fa-users fa-2x mb-3"></i>
+            <h3>{{ total_users }}</h3>
+            <p>Unique Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Conversations -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-clock me-2"></i>Recent Conversations
+    </div>
+    <div class="card-body">
+        {% if recent_conversations %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Message</th>
+                            <th>Response</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for conv in recent_conversations %}
+                        <tr>
+                            <td><code>{{ conv.user_phone }}</code></td>
+                            <td>{{ conv.user_message|truncatewords:10 }}</td>
+                            <td>{{ conv.assistant_message|truncatewords:10 }}</td>
+                            <td>{{ conv.timestamp|timesince }} ago</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'conversations' %}" class="btn btn-primary">View All Conversations</a>
+            </div>
+        {% else %}
+            <p class="text-center text-muted">No conversations yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-bolt me-2"></i>Quick Actions
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <a href="{% url 'import_properties' %}" class="btn btn-primary w-100">
+                    <i class="fas fa-file-upload me-2"></i>Import Properties
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="{% url 'properties' %}" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-building me-2"></i>Manage Properties
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary w-100" target="_blank">
+                    <i class="fas fa-cog me-2"></i>Django Admin
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

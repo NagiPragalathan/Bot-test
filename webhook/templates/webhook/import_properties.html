@@ -1,0 +1,212 @@
+{% extends 'webhook/base.html' %}
+
+{% block title %}Import Properties - Truliv Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-icon {
+        font-size: 4rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+    }
+    .file-info {
+        background: #f8fafc;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-upload me-2"></i>Import Properties from Excel</h1>
+    <p>Upload an Excel file to bulk import property data</p>
+</div>
+
+<!-- Instructions -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-info-circle me-2"></i>Instructions
+    </div>
+    <div class="card-body">
+        <h5>Required Excel Format:</h5>
+        <p>Your Excel file must contain the following columns (case-insensitive):</p>
+        <div class="row">
+            <div class="col-md-6">
+                <ul>
+                    <li><strong>Property Name</strong> - Name of the property</li>
+                    <li><strong>Cluster</strong> - Cluster/Area name</li>
+                    <li><strong>Location</strong> - Location description</li>
+                    <li><strong>Address</strong> - Full address</li>
+                    <li><strong>Lat</strong> - Latitude coordinate</li>
+                    <li><strong>Long</strong> - Longitude coordinate</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul>
+                    <li><strong>Config</strong> - Room config (Single, Double, Triple, etc.)</li>
+                    <li><strong>Prices</strong> - Monthly price in ₹</li>
+                    <li><strong>Gender</strong> - Male, Female, or Mixed (optional)</li>
+                    <li><strong>Gmap Link</strong> - Google Maps link (optional)</li>
+                    <li><strong>Image link</strong> - Property image URL (optional)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-lightbulb me-2"></i>
+            <strong>Tip:</strong> The first row should contain column headers. Empty rows will be skipped.
+        </div>
+    </div>
+</div>
+
+<!-- Upload Form -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-cloud-upload-alt me-2"></i>Upload Excel File
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+            
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-file-excel upload-icon"></i>
+                <h4>Drag & Drop Excel File Here</h4>
+                <p class="text-muted">or click to browse</p>
+                <input type="file" name="excel_file" id="excelFile" accept=".xlsx,.xls" required style="display: none;">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('excelFile').click()">
+                    <i class="fas fa-folder-open me-2"></i>Choose File
+                </button>
+            </div>
+            
+            <div id="fileInfo" class="file-info" style="display: none;">
+                <i class="fas fa-file-excel me-2 text-success"></i>
+                <strong id="fileName"></strong>
+                <span class="text-muted ms-2" id="fileSize"></span>
+                <button type="button" class="btn btn-sm btn-outline-danger float-end" onclick="clearFile()">
+                    <i class="fas fa-times"></i> Remove
+                </button>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+                    <i class="fas fa-upload me-2"></i>Import Properties
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Sample Format -->
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="fas fa-table me-2"></i>Sample Format
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Property Name</th>
+                        <th>Cluster</th>
+                        <th>Location</th>
+                        <th>Address</th>
+                        <th>Lat</th>
+                        <th>Long</th>
+                        <th>Config</th>
+                        <th>Prices</th>
+                        <th>Gmap Link</th>
+                        <th>Image link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Truliv Whitefield</td>
+                        <td>Whitefield</td>
+                        <td>Whitefield, Bangalore</td>
+                        <td>123 Main St, Whitefield</td>
+                        <td>12.9698</td>
+                        <td>77.7499</td>
+                        <td>Double</td>
+                        <td>12000</td>
+                        <td>https://maps.google.com/...</td>
+                        <td>https://example.com/image.jpg</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('excelFile');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Click to upload
+    uploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // File selected
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${(file.size / 1024).toFixed(2)} KB)`;
+            fileInfo.style.display = 'block';
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const file = e.dataTransfer.files[0];
+        if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.xls'))) {
+            fileInput.files = e.dataTransfer.files;
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${(file.size / 1024).toFixed(2)} KB)`;
+            fileInfo.style.display = 'block';
+            submitBtn.disabled = false;
+        } else {
+            alert('Please upload a valid Excel file (.xlsx or .xls)');
+        }
+    });
+
+    function clearFile() {
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        submitBtn.disabled = true;
+    }
+
+    // Form submission
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        if (!fileInput.files.length) {
+            e.preventDefault();
+            alert('Please select an Excel file to upload');
+            return false;
+        }
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
+    });
+</script>
+{% endblock %}
+

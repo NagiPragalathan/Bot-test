@@ -1,0 +1,18 @@
+# Web Framework
+django>=5.0.0
+
+# HTTP Requests
+requests>=2.32.0
+
+# Environment Variables
+python-dotenv>=1.0.0
+
+# AI/LLM Dependencies
+langchain>=0.3.0
+langchain-groq>=0.1.0
+
+# Location Services
+geopy>=2.4.0
+
+# Excel Processing
+openpyxl>=3.1.0
